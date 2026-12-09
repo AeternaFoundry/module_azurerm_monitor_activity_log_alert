@@ -42,6 +42,11 @@ Optional:
     - action (block):
         - action_group_id (required)
         - webhook_properties (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -88,6 +93,12 @@ EOT
       action_group_id    = string
       webhook_properties = optional(map(string))
     })))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([

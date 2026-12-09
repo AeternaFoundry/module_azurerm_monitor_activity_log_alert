@@ -55,5 +55,15 @@ resource "azurerm_monitor_activity_log_alert" "monitor_activity_log_alerts" {
       webhook_properties = action.value.webhook_properties
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
