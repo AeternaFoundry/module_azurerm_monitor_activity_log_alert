@@ -143,6 +143,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.monitor_activity_log_alerts : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_activity_log_alerts : (
         alltrue([for x in v.scopes : length(x) > 0])
       )
     ])
@@ -154,7 +162,7 @@ EOT
         contains(["Administrative", "Autoscale", "Policy", "Recommendation", "ResourceHealth", "Security", "ServiceHealth"], v.criteria.category)
       )
     ])
-    error_message = "must be one of: Administrative, Autoscale, Policy, Recommendation, ResourceHealth, Security, ServiceHealth"
+    error_message = "must be one of: \"Administrative\", \"Autoscale\", \"Policy\", \"Recommendation\", \"ResourceHealth\", \"Security\", \"ServiceHealth\""
   }
   validation {
     condition = alltrue([
@@ -178,7 +186,7 @@ EOT
         v.criteria.level == null || (contains(["Verbose", "Informational", "Warning", "Error", "Critical"], v.criteria.level))
       )
     ])
-    error_message = "must be one of: Verbose, Informational, Warning, Error, Critical"
+    error_message = "must be one of: \"Verbose\", \"Informational\", \"Warning\", \"Error\", \"Critical\""
   }
   validation {
     condition = alltrue([
@@ -186,7 +194,7 @@ EOT
         v.criteria.levels == null || (alltrue([for x in v.criteria.levels : contains(["Verbose", "Informational", "Warning", "Error", "Critical"], x)]))
       )
     ])
-    error_message = "must be one of: Verbose, Informational, Warning, Error, Critical"
+    error_message = "must be one of: \"Verbose\", \"Informational\", \"Warning\", \"Error\", \"Critical\""
   }
   validation {
     condition = alltrue([
@@ -239,6 +247,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.monitor_activity_log_alerts : (
+        v.criteria.resource_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.criteria.resource_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_activity_log_alerts : (
         v.criteria.resource_ids == null || (alltrue([for x in v.criteria.resource_ids : length(x) > 0]))
       )
     ])
@@ -282,7 +298,7 @@ EOT
         v.criteria.recommendation_category == null || (contains(["Cost", "Reliability", "OperationalExcellence", "Performance", "HighAvailability", "Security"], v.criteria.recommendation_category))
       )
     ])
-    error_message = "must be one of: Cost, Reliability, OperationalExcellence, Performance, HighAvailability, Security"
+    error_message = "must be one of: \"Cost\", \"Reliability\", \"OperationalExcellence\", \"Performance\", \"HighAvailability\", \"Security\""
   }
   validation {
     condition = alltrue([
@@ -290,7 +306,7 @@ EOT
         v.criteria.recommendation_impact == null || (contains(["High", "Medium", "Low"], v.criteria.recommendation_impact))
       )
     ])
-    error_message = "must be one of: High, Medium, Low"
+    error_message = "must be one of: \"High\", \"Medium\", \"Low\""
   }
   validation {
     condition = alltrue([
@@ -306,7 +322,7 @@ EOT
         v.criteria.resource_health == null || (v.criteria.resource_health.current == null || (alltrue([for x in v.criteria.resource_health.current : contains(["Available", "Degraded", "Unavailable", "Unknown"], x)])))
       )
     ])
-    error_message = "must be one of: Available, Degraded, Unavailable, Unknown"
+    error_message = "must be one of: \"Available\", \"Degraded\", \"Unavailable\", \"Unknown\""
   }
   validation {
     condition = alltrue([
@@ -314,7 +330,7 @@ EOT
         v.criteria.resource_health == null || (v.criteria.resource_health.previous == null || (alltrue([for x in v.criteria.resource_health.previous : contains(["Available", "Degraded", "Unavailable", "Unknown"], x)])))
       )
     ])
-    error_message = "must be one of: Available, Degraded, Unavailable, Unknown"
+    error_message = "must be one of: \"Available\", \"Degraded\", \"Unavailable\", \"Unknown\""
   }
   validation {
     condition = alltrue([
@@ -322,7 +338,7 @@ EOT
         v.criteria.resource_health == null || (v.criteria.resource_health.reason == null || (alltrue([for x in v.criteria.resource_health.reason : contains(["PlatformInitiated", "UserInitiated", "Unknown"], x)])))
       )
     ])
-    error_message = "must be one of: PlatformInitiated, UserInitiated, Unknown"
+    error_message = "must be one of: \"PlatformInitiated\", \"UserInitiated\", \"Unknown\""
   }
   validation {
     condition = alltrue([
@@ -330,7 +346,7 @@ EOT
         v.criteria.service_health == null || (v.criteria.service_health.events == null || (alltrue([for x in v.criteria.service_health.events : contains(["Incident", "Maintenance", "Informational", "ActionRequired", "Security"], x)])))
       )
     ])
-    error_message = "must be one of: Incident, Maintenance, Informational, ActionRequired, Security"
+    error_message = "must be one of: \"Incident\", \"Maintenance\", \"Informational\", \"ActionRequired\", \"Security\""
   }
   validation {
     condition = alltrue([
@@ -351,11 +367,19 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.monitor_activity_log_alerts : (
+        v.action == null || alltrue([for item in v.action : (can(regex("^(/[^/]+/[^/]+)+$", item.action_group_id)))])
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_activity_log_alerts : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
